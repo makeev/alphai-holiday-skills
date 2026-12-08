@@ -1,6 +1,6 @@
 # AlphAI holiday skills
 
-Four [Agent Skills](https://agentskills.io) for researching financial news and SEC filings with the AlphAI MCP server. Each workflow fits the Free plan. Consider it a New Year research kit: the same skill files work throughout the year.
+Four [Agent Skills](https://agentskills.io) for researching financial news and SEC filings with the AlphAI MCP server. Each workflow fits the Free plan. The same skill files work throughout the year.
 
 | Skill | Try asking | Example answer |
 |---|---|---|
@@ -9,14 +9,14 @@ Four [Agent Skills](https://agentskills.io) for researching financial news and S
 | **Back from break** | “What did I miss on my watchlist since Friday's close?” | [Two names after a weekend](examples/back-from-break-2026-12-08.md) |
 | **Guidance scorecard** | “Did Salesforce deliver on its own Q3 revenue and EPS guidance?” | [Salesforce scorecard](examples/guidance-scorecard-2026-12-08.md) |
 
-## The quiet-week calendar
+## Year-end 2026 calendar
 
-Four moments between mid-December and the January reports when these workflows earn their keep:
+Seasonal requests for the 2026/27 holiday break. The requests in the table above work in any week.
 
-- **Before you sign off (mid-December)** — **Portfolio check-up**: “Check my names before I sign off for the holidays — December filings, insiders, red flags and what is due in January.” On Free, the month of December fits the 30-day news archive.
-- **The gap between holidays** — **Insider conviction**: “Where have three or more insiders bought as the year closes?” Trading blackouts tied to Q3 reporting typically lift by mid-November, leaving a December window before blackouts return ahead of Q4 results.
-- **First day back (Monday, 4 January)** — **Back from break**: “What did I miss since Christmas Eve?” One window picks up the late-December 8-Ks and the first preannouncements of January.
-- **When Q4 reports land (late January)** — **Guidance scorecard**: “Did `<ticker>` deliver on its own guidance this quarter?”
+- **Before you sign off in December.** Portfolio check-up: “Check my names before I sign off for the holidays: December filings, insider trades, red flags and what is confirmed for January.” The skill reads your saved AlphAI watchlist. With none saved, add your tickers. On Free, December to date is inside the 30-day news archive.
+- **Between Christmas and New Year.** Insider conviction: “Where have three or more insiders bought as the year closes?” On Free the screen looks back 30 days. The news before a purchase can be checked in full only when the buying began in about the last 16 days.
+- **Monday, 4 January 2027.** Back from break: “What did I miss on my watchlist since Christmas Eve?” On Free, the 30-day news archive reaches back to Christmas Eve through 22 January 2027.
+- **After a company reports its fourth quarter.** Guidance scorecard: “Did [company] deliver on its own guidance for the quarter it just reported?”
 
 ## Install in your agent
 
