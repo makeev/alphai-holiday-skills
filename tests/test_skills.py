@@ -27,10 +27,13 @@ class SkillsTests(unittest.TestCase):
         queries = [[term.strip().strip('"') for term in line.split(" OR ")]
                    for line in block.strip().splitlines()]
         for headline in ("Issuer receives subpoena", "Issuer discloses a material weakness",
-                         "Auditor raises going concern question", "Issuer announces recall"):
+                         "Auditor raises going concern question", "Issuer announces product recall",
+                         "S&P puts issuer's credit rating on watch"):
             with self.subTest(headline=headline):
                 self.assertTrue(any(term in headline.lower() for group in queries for term in group))
-        self.assertFalse(any(term in "material delivered" for group in queries for term in group))
+        for noise in ("material delivered", "ceo said i do not recall", "analyst downgrades issuer to hold"):
+            with self.subTest(noise=noise):
+                self.assertFalse(any(term in noise for group in queries for term in group))
 
 
 class TimelineTests(unittest.TestCase):

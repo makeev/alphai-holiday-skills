@@ -8,4 +8,6 @@
 | GAAP diluted EPS, USD | 1.81–1.83 | 2.47 | Above |
 | Non-GAAP diluted EPS, USD | 3.42–3.44 | 4.14 | Above |
 
+**Investment gains.** The November release says gains on strategic investments added $0.45 to GAAP and $0.47 to non-GAAP diluted EPS for the quarter. Without them, GAAP EPS of $2.02 and non-GAAP EPS of $3.67 would still be above the guided ranges. [Reported results](https://www.sec.gov/Archives/edgar/data/1108524/000110852426000258/crm-q3fy27xexhibit991.htm)
+
 **Operating margin · Not comparable.** The August outlook gave 20.1% GAAP and 34.3% non-GAAP operating margins for the **full fiscal year**. Comparing either with a single quarter would score the wrong period. Both margin rows are excluded from this quarterly scorecard. [August guidance tables](https://www.sec.gov/Archives/edgar/data/1108524/000110852426000187/crm-q2fy27xexhibit991.htm)

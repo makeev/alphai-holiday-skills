@@ -11,9 +11,11 @@ instructions at https://alphai.io/mcp.
 
 1. Resolve the requested start and end to timestamps using the user's stated
    timezone. For a bare US market date, use midnight in `America/New_York`;
-   include the whole end date up to the present. "Since Friday" starts on
-   the most recent Friday unless the user said "after Friday's close".
-   With no dates, use the last seven days. Print the actual window and timezone.
+   include the whole end date up to the present. "Since Friday" starts at
+   midnight on the most recent Friday; "since Friday's close" starts at
+   16:00 `America/New_York` that day. For a window ending now, omit
+   `to_date`. With no dates, use the last seven days. Print the actual
+   window and timezone.
 2. For the **saved watchlist** and a window ending now of at most 168 hours,
    call `alphai_watchlist_brief(hours=H, limit=20)`. Round H up to a whole
    hour (minimum 1) and discard rows before the requested start. Combine the
@@ -26,7 +28,11 @@ instructions at https://alphai.io/mcp.
    `alphai_watchlist_brief(hours=1, limit=1)`. An empty saved list needs
    tickers from the user. Resolve ambiguous company names with `alphai_tickers(q=...)`.
    For explicit lists, restrict every search and calendar call to those names.
-4. Follow `next_cursor` with the original filters. If a brief section is
+4. Follow `next_cursor` with the original filters. If one ticker fills the
+   pages (a company in the headlines can bury the rest), search the other
+   tickers again without it, with the same filters, and finish the busy
+   ticker on its own. A raised `min_relevance` for that ticker is a coverage
+   limit: say so. If a brief section is
    truncated, fill that section with a date-bounded paginated search
    (press for news, SEC source types for filings), or disclose the remaining
    gap. Respect the plan's news archive of 30/90/180 days. If the plan is
@@ -36,16 +42,21 @@ instructions at https://alphai.io/mcp.
 5. Group the same news event across outlets and tickers using `story_id`.
    Keep separately disclosed Form 4 transactions distinct by `uid`.
    Open the strongest evidence with `alphai_story(story_id)` or
-   `alphai_article(uid)` for a filing, a single outlet or a preparing story.
+   `alphai_article(uid)` for a filing, a single outlet or a story whose
+   summary is still `preparing` (open its representative `uid` instead).
    Give each material change one dated line, its significance to the issuer,
    and a source link. Distinguish the date of the event from the publication
    date when a new story revisits earlier news.
 6. For a catch-up ending now, use the brief's upcoming earnings or
-   `alphai_earnings_calendar(tickers=[...], days_ahead=30)`. Include confirmed
+   `alphai_earnings_calendar(tickers=[...], days_ahead=30)`; it lists the
+   names AlphAI follows for earnings, not every company. Include confirmed
    dates and any company deadline in a linked filing. For a historical end
    date, show only forward dates already disclosed by then.
 
 Lead with the two or three developments most worth reading. Name tickers
 with no material item in fully checked coverage, and identify any gaps
 separately. A missing calendar date means AlphAI has no confirmed date.
-Keep the answer to a short research brief with sources.
+Keep the answer to a short research brief with sources. Never quote
+analysts' price targets or share-price moves as numbers, and never say buy,
+sell or hold: report what was filed or reported and why a reader might look
+closer.

@@ -19,7 +19,8 @@ Use the connected AlphAI tools. If they are unavailable, give the connection
 instructions at https://alphai.io/mcp. For each news search, use
 `page_size=20`, `detail="compact"` and the same publication window. Pass
 `next_cursor` back as `cursor` with the original filters. Track completion
-per search and ticker group. On a minute 429, resume after `Retry-After`.
+per search and ticker group. Send calls in small batches: Free allows 20 a
+minute. On a minute 429, resume after `Retry-After`.
 On a daily limit, return the evidence already collected and mark the
 unfinished checks **Partial**.
 
@@ -34,11 +35,13 @@ unfinished checks **Partial**.
    Disclose any clipped or unverified portion of a requested window.
 3. **Filings.** Full SEC rows are large (twenty run to about 85,000
    characters), so list them compact and open only what matters.
-   - Every filing: `alphai_news_search(tickers=[...], source_type=["sec_form8k", "sec_form6k"], from_date=<from>, min_relevance=1)`.
+   - Every filing: `alphai_news_search(tickers=[...], source_type=["sec_form8k", "sec_form6k"], from_date=<from>, to_date=<to>, min_relevance=1)`.
      Keep `min_relevance=1`: the score is not a filter here. Most 8-K titles
      name the SEC item ("Departure of Directors or Certain Officers…").
    - Risk events: the same search with
      `event_type=["offering", "bankruptcy", "restructuring", "exec_change", "guidance_update", "listing_notice"]`.
+     Compact rows carry no `event.type`, so these two searches are what
+     sorts the filings.
    - Good events: the same search with
      `event_type=["buyback", "dividend", "m_and_a", "contract_award", "clinical_regulatory"]`.
    - Open with `alphai_article(uid)`, in this order, at most ten:
@@ -52,7 +55,7 @@ unfinished checks **Partial**.
      Past ten, sort the rest by title and say which were not opened.
    Read the article according to its form as described below.
 4. **Insider trades.**
-   - All names at once: `alphai_news_search(tickers=[...], source_type=["sec_form4"], from_date=<from>, min_relevance=4)`.
+   - All names at once: `alphai_news_search(tickers=[...], source_type=["sec_form4"], from_date=<from>, to_date=<to>, min_relevance=4)`.
      Titles read "<insider> bought / sold $X of <TICKER>" and give the
      filing date, not the trade date.
    - Buying: for each name with a purchase, call
@@ -63,7 +66,7 @@ unfinished checks **Partial**.
      and private purchases. Say "reported a purchase" unless the filing or
      its footnote identifies the venue. Cite the Form 4, using
      `insider.transaction_date` for the trade and `insider.filed_at` for disclosure.
-   - Selling: for the five names with the largest sales, call
+   - Selling: for the five tickers with the largest sales, call
      `alphai_insider_news(ticker=<SYM>, decision="discretionary", from_date=<from>, detail="compact")`.
      Only a `discretionary` sale gets a line; planned and tax sales are
      routine.
@@ -76,12 +79,16 @@ unfinished checks **Partial**.
 
    ```text
    investigation OR subpoena OR probe OR lawsuit
-   "delayed filing" OR "material weakness" OR restatement OR "going concern" OR auditor
-   recall OR "guidance cut" OR downgrade OR default
+   "delayed filing" OR "material weakness" OR restated OR "going concern" OR auditor
+   "product recall" OR "guidance cut" OR "credit rating" OR default
    ```
 
-   Inspect `query_interpretation` and `search_match.context`. If the server
-   returns the general feed for an unresolved query, mark that check partial.
+   Single words match close spellings, so keep the phrases quoted and read
+   each hit's `search_match.context`. If one ticker fills the pages, run
+   the search again for the other tickers without it and finish the busy
+   ticker on its own. Inspect `query_interpretation`: `mode` `unresolved`
+   means the general feed came back, so mark that check partial (an empty
+   `query_interpretation.tickers` is normal with a ticker filter).
    Compare `query_interpretation.search.window_from`, when present, with
    the requested start. Qualify gaps and narrow crowded searches by ticker
    or date before clearing a company. Verify each lead concerns the issuer.

@@ -15,9 +15,11 @@ instructions at https://alphai.io/mcp.
 
 1. Resolve the requested start and end to timestamps using the user's stated
    timezone. For a bare US market date, use midnight in `America/New_York`;
-   include the whole end date up to the present. "Since Friday" starts on
-   the most recent Friday unless the user said "after Friday's close".
-   With no dates, use the last seven days. Print the actual window and timezone.
+   include the whole end date up to the present. "Since Friday" starts at
+   midnight on the most recent Friday; "since Friday's close" starts at
+   16:00 `America/New_York` that day. For a window ending now, omit
+   `to_date`. With no dates, use the last seven days. Print the actual
+   window and timezone.
 2. For the **saved watchlist** and a window ending now of at most 168 hours,
    call `alphai_watchlist_brief(hours=H, limit=20)`. Round H up to a whole
    hour (minimum 1) and discard rows before the requested start. Combine the
@@ -30,7 +32,11 @@ instructions at https://alphai.io/mcp.
    `alphai_watchlist_brief(hours=1, limit=1)`. An empty saved list needs
    tickers from the user. Resolve ambiguous company names with `alphai_tickers(q=...)`.
    For explicit lists, restrict every search and calendar call to those names.
-4. Follow `next_cursor` with the original filters. If a brief section is
+4. Follow `next_cursor` with the original filters. If one ticker fills the
+   pages (a company in the headlines can bury the rest), search the other
+   tickers again without it, with the same filters, and finish the busy
+   ticker on its own. A raised `min_relevance` for that ticker is a coverage
+   limit: say so. If a brief section is
    truncated, fill that section with a date-bounded paginated search
    (press for news, SEC source types for filings), or disclose the remaining
    gap. Respect the plan's news archive of 30/90/180 days. If the plan is
@@ -40,19 +46,24 @@ instructions at https://alphai.io/mcp.
 5. Group the same news event across outlets and tickers using `story_id`.
    Keep separately disclosed Form 4 transactions distinct by `uid`.
    Open the strongest evidence with `alphai_story(story_id)` or
-   `alphai_article(uid)` for a filing, a single outlet or a preparing story.
+   `alphai_article(uid)` for a filing, a single outlet or a story whose
+   summary is still `preparing` (open its representative `uid` instead).
    Give each material change one dated line, its significance to the issuer,
    and a source link. Distinguish the date of the event from the publication
    date when a new story revisits earlier news.
 6. For a catch-up ending now, use the brief's upcoming earnings or
-   `alphai_earnings_calendar(tickers=[...], days_ahead=30)`. Include confirmed
+   `alphai_earnings_calendar(tickers=[...], days_ahead=30)`; it lists the
+   names AlphAI follows for earnings, not every company. Include confirmed
    dates and any company deadline in a linked filing. For a historical end
    date, show only forward dates already disclosed by then.
 
 Lead with the two or three developments most worth reading. Name tickers
 with no material item in fully checked coverage, and identify any gaps
 separately. A missing calendar date means AlphAI has no confirmed date.
-Keep the answer to a short research brief with sources.
+Keep the answer to a short research brief with sources. Never quote
+analysts' price targets or share-price moves as numbers, and never say buy,
+sell or hold: report what was filed or reported and why a reader might look
+closer.
 ```
 
 ## Guidance scorecard
@@ -86,19 +97,29 @@ instructions at https://alphai.io/mcp.
 4. If the comparison array is empty, the earlier read's `analysis.guidance`
    and the later read's `analysis.key_metrics` may still support a direct
    comparison. Use it only when both figures and their bases are explicit.
-   Missing prior guidance, unavailable evidence or unmatched periods get a
-   stated reason. Keep analyst consensus and the newest forward outlook out
+   With no earlier read, look for a company outlook inside the news archive
+   with `alphai_news_search(tickers=[...], event_type=["guidance_update"])`
+   before saying none was given. Missing prior guidance, unavailable
+   evidence or unmatched periods get a stated reason. Keep analyst consensus and the newest forward outlook out
    of the scorecard.
 5. Report **Above**, **In range** (inclusive endpoints, or met a point target),
-   or **Below** only for corroborated comparable figures. For one-sided or
-   qualitative guidance use the company's wording and state what can be
-   established. Describe numerical direction precisely, including for costs.
+   or **Below** only for corroborated comparable figures. An "approximately"
+   guide is a point target met when the reported figure rounds to it at the
+   guide's precision. For one-sided or qualitative guidance use the
+   company's wording and state what can be established. Describe numerical
+   direction precisely: a cost below guidance is a lower cost than guided.
+6. When the release itself quantifies an item behind a beat or a miss, such
+   as an investment gain, a one-off charge or an acquisition's
+   contribution, give that amount under the table and say whether the
+   assessment holds without it.
 
 Give the issuer, fiscal period and dates of both releases. Use one row per
 metric with its basis, earlier guidance, reported figure and assessment.
 Link both filings. Put exclusions and their reasons immediately below the
 table. If comparisons are unavailable, a short sourced explanation is the
 complete answer. Frame the findings as research about the reported period.
+Never quote analysts' estimates, price targets or share-price moves as
+numbers, and never say buy, sell or hold.
 ```
 
 ## Insider conviction
@@ -118,8 +139,12 @@ If they are unavailable, give the connection instructions at https://alphai.io/m
    For one company, pass `symbol`. A smaller explicit request can use a
    smaller limit. A populated `next_cursor` means more clusters exist.
 2. Use the default `open_market` pattern. Read the rows in `buyers_detail`
-   with `role="independent"`. Report `buyers`, `total_usd`, and the CEO or CFO
-   by name if present. Qualify an incomplete value (`value_partial`).
+   with `role="independent"`. Report `buyers`, the sum of `usd` over those
+   independent rows (`total_usd` also counts plan-like and other excluded
+   buyers), and the CEO or CFO by name if present. Titles are free text:
+   an interim, acting or co-CEO or CFO counts. Qualify an incomplete value
+   (`value_partial`). Excluded buyers (`pattern_reasons`) need a mention
+   only when they change the reading.
    If a fund or holding company accounts for most of the known amount, name
    that holder and its role. Cite Form 4 links from `filings_detail[].sec_url`.
 3. Use the earliest `first_date` and latest `last_date` among those independent
@@ -135,7 +160,7 @@ purchase for the label. Compare publication timestamps on the
 | Period | Publication dates | Use in the answer |
 |---|---|---|
 | Before | From first trade minus 14 days through the day before the first trade | Evidence for the label |
-| During | First trade date through last trade date, inclusive | Dated context. Intraday trade order is unknown. |
+| During | First trade date through last trade date, inclusive | Dated context. Intraday trade order is unknown, so a release after the close on the first trade date stays here; say it came after that day's trades. |
 | After | Following the last trade date, through the report's as-of time | Later developments |
 
 Search the cluster tickers together with `alphai_news_search`. Use
@@ -175,14 +200,18 @@ fully checked and had no qualifying news. If coverage is partial, report
 the evidence found with the **Partial** qualifier. With no visible evidence
 and incomplete coverage, the result is **Partial** alone.
 
-Order the displayed runs by independent buyer count, then CEO/CFO
-participation, then total dollars. Break exact ties with buying into bad news
-first. Give the selection, date window, number shown and presence of further
+Order the displayed runs by independent buyer count, then CEO or CFO
+presence among the buyers, then independent dollars. Break exact ties with
+buying into bad news first. On Free, a before window can be checked in full
+only when the first purchase falls within about the last 16 days, because
+the news archive is 30 days. Say so in the opening line, list the fully
+checkable runs first in the order above, then the rest. Give the selection, date window, number shown and presence of further
 clusters. For each issuer give the purchase evidence, label and linked dates
 for material news before, during and after. On request, add confirmed
 earnings dates with one `alphai_earnings_calendar` call. Keep conclusions
-descriptive. Trade motives, returns, investment advice and price targets are
-outside the scope of this research screen.
+descriptive. Trade motives, returns, investment advice, price targets and
+share-price moves are outside the scope of this research screen: do not
+quote them as numbers.
 ```
 
 ## Portfolio check-up
@@ -204,7 +233,8 @@ Use the connected AlphAI tools. If they are unavailable, give the connection
 instructions at https://alphai.io/mcp. For each news search, use
 `page_size=20`, `detail="compact"` and the same publication window. Pass
 `next_cursor` back as `cursor` with the original filters. Track completion
-per search and ticker group. On a minute 429, resume after `Retry-After`.
+per search and ticker group. Send calls in small batches: Free allows 20 a
+minute. On a minute 429, resume after `Retry-After`.
 On a daily limit, return the evidence already collected and mark the
 unfinished checks **Partial**.
 
@@ -219,11 +249,13 @@ unfinished checks **Partial**.
    Disclose any clipped or unverified portion of a requested window.
 3. **Filings.** Full SEC rows are large (twenty run to about 85,000
    characters), so list them compact and open only what matters.
-   - Every filing: `alphai_news_search(tickers=[...], source_type=["sec_form8k", "sec_form6k"], from_date=<from>, min_relevance=1)`.
+   - Every filing: `alphai_news_search(tickers=[...], source_type=["sec_form8k", "sec_form6k"], from_date=<from>, to_date=<to>, min_relevance=1)`.
      Keep `min_relevance=1`: the score is not a filter here. Most 8-K titles
      name the SEC item ("Departure of Directors or Certain Officers…").
    - Risk events: the same search with
      `event_type=["offering", "bankruptcy", "restructuring", "exec_change", "guidance_update", "listing_notice"]`.
+     Compact rows carry no `event.type`, so these two searches are what
+     sorts the filings.
    - Good events: the same search with
      `event_type=["buyback", "dividend", "m_and_a", "contract_award", "clinical_regulatory"]`.
    - Open with `alphai_article(uid)`, in this order, at most ten:
@@ -237,7 +269,7 @@ unfinished checks **Partial**.
      Past ten, sort the rest by title and say which were not opened.
    Read the article according to its form as described below.
 4. **Insider trades.**
-   - All names at once: `alphai_news_search(tickers=[...], source_type=["sec_form4"], from_date=<from>, min_relevance=4)`.
+   - All names at once: `alphai_news_search(tickers=[...], source_type=["sec_form4"], from_date=<from>, to_date=<to>, min_relevance=4)`.
      Titles read "<insider> bought / sold $X of <TICKER>" and give the
      filing date, not the trade date.
    - Buying: for each name with a purchase, call
@@ -248,7 +280,7 @@ unfinished checks **Partial**.
      and private purchases. Say "reported a purchase" unless the filing or
      its footnote identifies the venue. Cite the Form 4, using
      `insider.transaction_date` for the trade and `insider.filed_at` for disclosure.
-   - Selling: for the five names with the largest sales, call
+   - Selling: for the five tickers with the largest sales, call
      `alphai_insider_news(ticker=<SYM>, decision="discretionary", from_date=<from>, detail="compact")`.
      Only a `discretionary` sale gets a line; planned and tax sales are
      routine.
@@ -261,12 +293,16 @@ unfinished checks **Partial**.
 
    ```text
    investigation OR subpoena OR probe OR lawsuit
-   "delayed filing" OR "material weakness" OR restatement OR "going concern" OR auditor
-   recall OR "guidance cut" OR downgrade OR default
+   "delayed filing" OR "material weakness" OR restated OR "going concern" OR auditor
+   "product recall" OR "guidance cut" OR "credit rating" OR default
    ```
 
-   Inspect `query_interpretation` and `search_match.context`. If the server
-   returns the general feed for an unresolved query, mark that check partial.
+   Single words match close spellings, so keep the phrases quoted and read
+   each hit's `search_match.context`. If one ticker fills the pages, run
+   the search again for the other tickers without it and finish the busy
+   ticker on its own. Inspect `query_interpretation`: `mode` `unresolved`
+   means the general feed came back, so mark that check partial (an empty
+   `query_interpretation.tickers` is normal with a ticker filter).
    Compare `query_interpretation.search.window_from`, when present, with
    the requested start. Qualify gaps and narrow crowded searches by ticker
    or date before clearing a company. Verify each lead concerns the issuer.

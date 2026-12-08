@@ -17,8 +17,12 @@ If they are unavailable, give the connection instructions at https://alphai.io/m
    For one company, pass `symbol`. A smaller explicit request can use a
    smaller limit. A populated `next_cursor` means more clusters exist.
 2. Use the default `open_market` pattern. Read the rows in `buyers_detail`
-   with `role="independent"`. Report `buyers`, `total_usd`, and the CEO or CFO
-   by name if present. Qualify an incomplete value (`value_partial`).
+   with `role="independent"`. Report `buyers`, the sum of `usd` over those
+   independent rows (`total_usd` also counts plan-like and other excluded
+   buyers), and the CEO or CFO by name if present. Titles are free text:
+   an interim, acting or co-CEO or CFO counts. Qualify an incomplete value
+   (`value_partial`). Excluded buyers (`pattern_reasons`) need a mention
+   only when they change the reading.
    If a fund or holding company accounts for most of the known amount, name
    that holder and its role. Cite Form 4 links from `filings_detail[].sec_url`.
 3. Use the earliest `first_date` and latest `last_date` among those independent
@@ -34,7 +38,7 @@ purchase for the label. Compare publication timestamps on the
 | Period | Publication dates | Use in the answer |
 |---|---|---|
 | Before | From first trade minus 14 days through the day before the first trade | Evidence for the label |
-| During | First trade date through last trade date, inclusive | Dated context. Intraday trade order is unknown. |
+| During | First trade date through last trade date, inclusive | Dated context. Intraday trade order is unknown, so a release after the close on the first trade date stays here; say it came after that day's trades. |
 | After | Following the last trade date, through the report's as-of time | Later developments |
 
 Search the cluster tickers together with `alphai_news_search`. Use
@@ -74,11 +78,15 @@ fully checked and had no qualifying news. If coverage is partial, report
 the evidence found with the **Partial** qualifier. With no visible evidence
 and incomplete coverage, the result is **Partial** alone.
 
-Order the displayed runs by independent buyer count, then CEO/CFO
-participation, then total dollars. Break exact ties with buying into bad news
-first. Give the selection, date window, number shown and presence of further
+Order the displayed runs by independent buyer count, then CEO or CFO
+presence among the buyers, then independent dollars. Break exact ties with
+buying into bad news first. On Free, a before window can be checked in full
+only when the first purchase falls within about the last 16 days, because
+the news archive is 30 days. Say so in the opening line, list the fully
+checkable runs first in the order above, then the rest. Give the selection, date window, number shown and presence of further
 clusters. For each issuer give the purchase evidence, label and linked dates
 for material news before, during and after. On request, add confirmed
 earnings dates with one `alphai_earnings_calendar` call. Keep conclusions
-descriptive. Trade motives, returns, investment advice and price targets are
-outside the scope of this research screen.
+descriptive. Trade motives, returns, investment advice, price targets and
+share-price moves are outside the scope of this research screen: do not
+quote them as numbers.
