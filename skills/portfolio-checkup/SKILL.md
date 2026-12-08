@@ -1,6 +1,6 @@
 ---
 name: portfolio-checkup
-description: Run a check-up of a watchlist or portfolio with the AlphAI MCP — for every name, the SEC filings, insider trades and red-flag news of the last 30 days sorted into needs-a-look, tailwinds and quiet, plus the earnings and macro dates ahead. Use when the user asks for a "portfolio check-up", "year-end review of my stocks", "anything bad filed on my holdings?", "red flags in my watchlist", "what should I know before the new year about <tickers>", or wants a monthly health check of a list of names.
+description: Review a portfolio or watchlist for SEC filings, insider transactions, red flags in the press and upcoming dates using AlphAI. Use for a monthly or year-end check-up, or when someone asks what deserves attention across their holdings.
 ---
 
 # Portfolio check-up
@@ -10,22 +10,28 @@ break: what each company told the SEC, what insiders did with their own
 money, whether the press is reporting trouble, and what is scheduled next.
 Sort it so the user first sees the names that need a look.
 
-The check-up reads filings and news, not prices: it says what was disclosed,
-never where a stock should go.
+Report what the issuer disclosed, what the press reported and what dates the
+reader can check next.
 
 ## Steps
 
-Pass `page_size=20` and `detail="compact"` on every search unless a step says
-otherwise, and follow `next_cursor` until a search runs out.
+Use the connected AlphAI tools. If they are unavailable, give the connection
+instructions at https://alphai.io/mcp. For each news search, use
+`page_size=20`, `detail="compact"` and the same publication window. Pass
+`next_cursor` back as `cursor` with the original filters. Track completion
+per search and ticker group. On a minute 429, resume after `Retry-After`.
+On a daily limit, return the evidence already collected and mark the
+unfinished checks **Partial**.
 
-1. **Get the list.** Use the tickers the user gave (up to 50). With none,
+1. **Get the list.** Use the tickers the user gave in batches of up to 50. With none,
    call `alphai_watchlist_brief(hours=168)` and take its `tickers`; an empty
    list means no saved watchlist, so ask for the names (company names are
    fine: resolve them with `alphai_tickers(q=...)`). If the user has no list
    at all, offer the market-wide sweep in step 8.
-2. **Set the window.** `from_date` = 30 days before today: the Free archive.
-   Search clips to the plan's archive without an error (Basic 90 days, Pro
-   180), so widen it only on request and only on those plans.
+2. **Set the window.** Default to the preceding 30 days, or use the user's
+   dates. Pin `from_date` and `to_date` on all searches. Search clips to the
+   plan's archive without an error (Free 30 days, Basic 90, Pro 180).
+   Disclose any clipped or unverified portion of a requested window.
 3. **Filings.** Full SEC rows are large (twenty run to about 85,000
    characters), so list them compact and open only what matters.
    - Every filing: `alphai_news_search(tickers=[...], source_type=["sec_form8k", "sec_form6k"], from_date=<from>, min_relevance=1)`.
@@ -44,8 +50,7 @@ otherwise, and follow `next_cursor` until a search runs out.
      first: a company filing the same weekly update (an at-the-market sales
      report, say) needs one article, with the rest counted from their titles.
      Past ten, sort the rest by title and say which were not opened.
-   The article carries `filing.items`, the `event` block and the per-ticker
-   sentiment. Sort what you opened by "Reading a filing" below.
+   Read the article according to its form as described below.
 4. **Insider trades.**
    - All names at once: `alphai_news_search(tickers=[...], source_type=["sec_form4"], from_date=<from>, min_relevance=4)`.
      Titles read "<insider> bought / sold $X of <TICKER>" and give the
@@ -54,8 +59,10 @@ otherwise, and follow `next_cursor` until a search runs out.
      `alphai_insider_clusters(symbol=<SYM>, days=30)`. Several independent
      insiders buying is a tailwind; say how many and the total. A single
      purchase of $1M or more, or by the CEO or CFO, is worth one line too:
-     open it with `alphai_article(uid)` and check the `insider` block shows
-     an open-market purchase (transaction code `P`).
+     open it with `alphai_article(uid)`. Code `P` includes both open-market
+     and private purchases. Say "reported a purchase" unless the filing or
+     its footnote identifies the venue. Cite the Form 4, using
+     `insider.transaction_date` for the trade and `insider.filed_at` for disclosure.
    - Selling: for the five names with the largest sales, call
      `alphai_insider_news(ticker=<SYM>, decision="discretionary", from_date=<from>, detail="compact")`.
      Only a `discretionary` sale gets a line; planned and tax sales are
@@ -63,17 +70,24 @@ otherwise, and follow `next_cursor` until a search runs out.
 5. **Red flags in the press.** Some never reach an 8-K: a late 10-Q, a
    material weakness in controls, a regulator or prosecutor investigating, a
    going-concern warning, a recall. Search for them by text over all names:
-   - `alphai_news_search(tickers=[...], query="investigation subpoena probe lawsuit", from_date=<from>, min_relevance=6, collapse_stories=true)`
-   - the same with `query="delayed filing material weakness restatement going concern auditor"`
-   - the same with `query="recall guidance cut downgrade default"`
-   Each item carries `search_match.context`, a snippet of what matched; the
-   search broadens, so read the items as leads. Check each is about the
-   company on the list: a ticker can collide with an unrelated company's
-   name. For a lead you use, take the facts from
-   `alphai_story(story_id)` when `sources_count` is 2 or more; if it answers
-   `not_a_story` or `summary_state` `preparing`, open the article instead and
-   say the story rests on one outlet. Skip facts that are share-price moves
-   or price targets.
+   Run three `alphai_news_search` calls with the same tickers and dates,
+   `source_type=["gdelt"]`, `min_relevance=6` and `collapse_stories=true`.
+   Pass each line as a separate `query`, including its uppercase ORs and quotation marks.
+
+   ```text
+   investigation OR subpoena OR probe OR lawsuit
+   "delayed filing" OR "material weakness" OR restatement OR "going concern" OR auditor
+   recall OR "guidance cut" OR downgrade OR default
+   ```
+
+   Inspect `query_interpretation` and `search_match.context`. If the server
+   returns the general feed for an unresolved query, mark that check partial.
+   Compare `query_interpretation.search.window_from`, when present, with
+   the requested start. Qualify gaps and narrow crowded searches by ticker
+   or date before clearing a company. Verify each lead concerns the issuer.
+   Open `alphai_story(story_id)` for
+   multiple publishers. For a single source, a preparing summary or
+   `not_a_story`, open `alphai_article(uid)` and cite the source actually read.
 6. **The week's biggest story per name, optional.** One search,
    `source_type=["gdelt"], min_relevance=8, collapse_stories=true`, one page.
    It is context for the reader, not evidence that a name is quiet.
@@ -87,7 +101,7 @@ otherwise, and follow `next_cursor` until a search runs out.
    - Dates found in the flags (a payment deadline, an investor day, a filing
      deadline) go here too.
 8. **No list: market-wide sweep.** Call `alphai_news_search` with
-   `source_type=["sec_form8k"]`, `from_date` 7 days back and one of
+   `source_type=["sec_form8k"]`, `min_relevance=1`, `from_date` 7 days back and one of
    `item="4.02"`, `"3.01"`, `"2.04"`, `"1.03"`, `"4.01"`, one item per call,
    then `event_type=["bankruptcy", "restructuring", "listing_notice"]` once.
    Report what turns up as "red flags filed this week" and offer a check-up
@@ -95,12 +109,12 @@ otherwise, and follow `next_cursor` until a search runs out.
 
 ## Reading a filing
 
-Each opened 8-K or 6-K carries `filing.items` (the SEC item codes), an
-`event` block (`type`, `stage`, `role`, `facts`) and in
-`analysis.ticker_analysis` a per-ticker `sentiment`, which is AlphAI's read,
-not the company's. Item codes and event facts are what the company filed;
-quote them. Use the sentiment only to tell a good guidance change from a bad
-one, and when it disagrees with the facts, go with the facts.
+For an 8-K, read `filing.items` when the filing block is present. A 6-K
+has no SEC item codes and can return `filing=null`. Read the linked company
+release and use `event.facts` when available. `event.also` can carry a
+second event, such as a buyback announced alongside earnings. Attribute
+the disclosure to the company and per-ticker sentiment to AlphAI. Resolve
+disagreements from the filing itself.
 
 **Red flags: the name goes under "Needs a look".** Most serious first:
 1. A missed interest or principal payment, or a default (read from the title
@@ -142,9 +156,9 @@ the target, any other filing scored 8 or more that fits nowhere above.
 changes (5.03), exhibits only (9.01), plan adoptions, an unchanged dividend,
 a debt issue or refinancing at an investment-grade company.
 
-`event.verified` false means some facts were dropped because their quote was
-not found in the filing. Say "some details did not pass AlphAI's check
-against the filing" and quote only the facts that are present.
+When `event.verified` is false, extraction may be pending or some details
+may have failed verification. Use the facts present and check important
+amounts and deadlines against the linked filing.
 
 ## Output
 
@@ -160,12 +174,15 @@ screens.
 - **Insiders**: cluster or large single buys; sales the insider chose to make
   (with "a sale is not bearish by itself"); or "nothing notable".
 - **Worth knowing**: the one-liners.
-- **Quiet**: names with no flag in filings, insider trades or the red-flag
-  searches, on one line. That is a result, not a gap.
+- **Quiet** requires a recognized symbol and completed filing, insider and press checks for that
+  ticker across the requested window, with no qualifying flag or unopened
+  material lead. State the score thresholds used. Put missing history,
+  unresolved symbols, unfinished pagination, unread material leads and
+  unavailable checks under **Partial**, naming the affected ticker and check.
 - **Ahead**: earnings dates with one `what_to_watch` line each, company
   deadlines from the flags, then the macro dates.
-- **Limits**: one line: the window, which searches ran, what was not opened,
-  and "filings and news only, no prices; not investment advice".
+- **Limits** names the window, completed searches and any material leads
+  still awaiting verification. Frame the findings as financial research.
 
 ## Guardrails
 
@@ -178,7 +195,8 @@ screens.
   `insider.decision` is `discretionary`.
 - AlphAI covers 8-K, 6-K and Form 4, not 10-K, 10-Q or 13F. If the user asks
   about an annual report or fund holdings, say so.
-- Budget: on Free a check-up of 15 names takes about 25 to 35 calls of the
-  100 a day, most of them articles and sale checks. For a list longer than
-  20, say so before starting, or check the names in two halves.
+- Free allows 20 tool calls per minute and 100 per day. Busy names can use
+  several pages in just one search. Prioritize material SEC filings and
+  reserve calls for opening leads. Cite the filing, story or publisher beside
+  each material finding.
 - An empty result is normal for a quiet month. Don't pad.

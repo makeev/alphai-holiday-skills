@@ -1,78 +1,69 @@
 # AlphAI holiday skills
 
-Two [Claude Code](https://docs.anthropic.com/en/docs/claude-code) skills for
-the [AlphAI](https://alphai.io) MCP server, plus copy-paste prompts for
-ChatGPT and other chat clients. Both run on the Free plan.
+Four [Agent Skills](https://agentskills.io) for researching financial news and SEC filings with the AlphAI MCP server. Each workflow fits the Free plan. The same skill files work throughout the year.
 
-> Status: draft for review. Not published yet.
-
-| Skill | Ask it | What you get |
+| Skill | Try asking | Example answer |
 |---|---|---|
-| **portfolio-checkup** | "Run a year-end check-up of AAPL, NVDA, CABO…" | For every name, the SEC filings, insider trades and red-flag press of the last 30 days, sorted into *needs a look*, *tailwinds* and *quiet*, then the earnings and macro dates ahead |
-| **insider-conviction** | "Where are insiders buying the dip?" | Companies where three or more insiders bought their own stock on the open market, each run labelled by the news before it: buying into bad news, after good news, mixed or quiet |
+| **Portfolio check-up** | “Check CABO, SFNC and LLY for red flags and upcoming deadlines.” | [Three-company check-up](examples/portfolio-checkup-2026-12-07.md) |
+| **Insider conviction** | “Where have three or more insiders bought, and what was public before the first purchase?” | [Three clusters on Free settings](examples/insider-conviction-2026-12-08.md) |
+| **Back from break** | “What did I miss on my watchlist since Friday's close?” | [Two names after a weekend](examples/back-from-break-2026-12-08.md) |
+| **Guidance scorecard** | “Did Salesforce deliver on its own Q3 revenue and EPS guidance?” | [Salesforce scorecard](examples/guidance-scorecard-2026-12-08.md) |
 
-Both skills read filings and news, not prices. They say what was disclosed
-and never what to buy or sell.
+## Install in your agent
 
-## 1. Connect the AlphAI MCP
+From the project where you want to use the skills, run the following command with Node.js 22.20 or newer. Keep the agent names you use. Add `-g` to install for your user account across projects. Installation from a private GitHub repository requires access to it. [Skills CLI](https://github.com/vercel-labs/skills)
+
+```bash
+npx skills add makeev/alphai-holiday-skills \
+  --agent codex claude-code cursor github-copilot gemini-cli --skill '*'
+```
+
+You can also pass the absolute path to a local checkout in place of `makeev/alphai-holiday-skills`. For a manual project install, copy the individual folders under `skills/` into `.agents/skills/` for Codex or `.claude/skills/` for Claude Code. Create the destination directory first. [Codex skills](https://learn.chatgpt.com/docs/build-skills) · [Claude Code skills](https://code.claude.com/docs/en/skills)
+
+### Connect AlphAI
+
+An installed workflow needs access to the AlphAI data tools. If your client already exposes `alphai_news_search`, try a request from the table. Otherwise connect the remote server over Streamable HTTP and sign in to your AlphAI account.
+
+**Codex CLI**
+
+```bash
+codex mcp add alphai --url https://mcp.alphai.io/mcp
+```
+
+If Codex still needs authorization, run `codex mcp login alphai`. Open the project in Codex and try `$portfolio-checkup CABO SFNC LLY`. [Codex MCP setup](https://learn.chatgpt.com/docs/extend/mcp?surface=cli)
+
+**Claude Code**
 
 ```bash
 claude mcp add --transport http alphai https://mcp.alphai.io/mcp
 ```
 
-Claude Code opens your browser for OAuth on first use. On a machine without a
-browser, use an API key from [alphai.io/account](https://alphai.io/account):
+Open `/mcp` to authenticate, then try `/back-from-break` with your tickers and dates. For Cursor, VS Code, Gemini CLI and API-key authentication, use the client-specific connection instructions. [AlphAI MCP setup](https://alphai.io/mcp)
+
+### ChatGPT and other chat clients
+
+Connect the [AlphAI plugin in ChatGPT](https://chatgpt.com/plugins/plugin_asdk_app_6ac9df3f46e88191914f16c4af63ce64). You can use any workflow immediately by pasting its block and adding your question. These prompts are generated from the same files installed by the CLI. They also work in other chats with the AlphAI tools connected. [Copy-paste prompts](prompts/chatgpt.md)
+
+## Coverage and limits
+
+Free includes 20 MCP tool calls per minute, 100 per day and 30 days of news history. Basic and Pro provide 90 and 180 days of news, respectively. A busy ticker can fill several pages. The workflows report partial coverage when an archive boundary, unread evidence or a quota affects a result. A saved-watchlist catch-up of up to a week can often be answered with one brief and a few source reads. [AlphAI limits and coverage](https://alphai.io/mcp)
+
+The examples use dated disclosures and link to their sources. The research describes what was filed or reported. It provides no trading recommendations. [Terms](https://alphai.io/terms)
+
+## Contributing
+
+Edit the canonical instructions in `skills/<name>/SKILL.md`. Refresh the chat prompts and run the offline checks from this checkout. The tests use the Agent Skills reference validator, fixed publication and trading dates, sample search headlines and a directory-package fixture.
 
 ```bash
-claude mcp add --transport http alphai https://mcp.alphai.io/mcp \
-  --header "Authorization: Bearer ak_live_YOUR_KEY"
+python3 scripts/render_prompts.py
+python3 scripts/render_prompts.py --check
+uv run --no-project --with skills-ref==0.1.1 python -m unittest discover -s tests -v
 ```
 
-Other clients (Claude Desktop, Cursor, VS Code, Gemini): see
-[alphai.io/mcp](https://alphai.io/mcp).
-
-## 2. Install the skills
+To build a ChatGPT directory update, pass the existing AlphAI plugin source directory containing its release manifest, MCP configuration and assets. The command writes a versioned ZIP under `dist/`. The directory's upload and review are separate release steps. [OpenAI plugin packaging](https://developers.openai.com/plugins/build/plugins)
 
 ```bash
-# every project on this machine
-cp -r skills/* ~/.claude/skills/
-
-# or one project, checked in for your team
-mkdir -p .claude/skills && cp -r skills/* .claude/skills/
+python3 scripts/build_plugin.py --base /path/to/alphai-plugin-source
 ```
 
-Then just ask. Claude picks the skill when your request matches its
-description.
-
-## 3. ChatGPT and other clients
-
-No skills there. Paste a prompt from [`prompts/chatgpt.md`](prompts/chatgpt.md)
-into a chat with the AlphAI connector on.
-
-## What it costs on Free
-
-The Free plan gives 100 MCP calls a day and 30 days of news history.
-
-- **portfolio-checkup**: about 25 to 35 calls for 15 names. For more than 20
-  names, run it in two halves.
-- **insider-conviction**: about 8 to 14 calls for 10 runs of buying. On Free
-  only runs that began in roughly the last two weeks can be labelled in full;
-  older ones are listed on one line, because the news before them is outside
-  the 30-day archive. Basic and Pro see 90 and 180 days.
-
-## Examples
-
-Answers assembled from live data on 7 December 2026:
-
-- [`examples/portfolio-checkup-2026-12-07.md`](examples/portfolio-checkup-2026-12-07.md)
-- [`examples/insider-conviction-2026-12-07.md`](examples/insider-conviction-2026-12-07.md)
-
-## Disclaimer
-
-AlphAI output is AI-generated financial information for research, not
-investment advice. Insiders can be wrong, and a filing is not a forecast. See
-[alphai.io/terms](https://alphai.io/terms).
-
-## License
-
-MIT
+[MIT license](LICENSE)
