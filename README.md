@@ -52,18 +52,12 @@ The examples use dated disclosures and link to their sources. The research descr
 
 ## Contributing
 
-Edit the canonical instructions in `skills/<name>/SKILL.md`. Refresh the chat prompts and run the offline checks from this checkout. The tests use the Agent Skills reference validator, fixed publication and trading dates, sample search headlines and a directory-package fixture.
+Edit the canonical instructions in `skills/<name>/SKILL.md`. Refresh the chat prompts and run the offline checks from this checkout. The tests use the Agent Skills reference validator, fixed publication and trading dates and sample search headlines.
 
 ```bash
 python3 scripts/render_prompts.py
 python3 scripts/render_prompts.py --check
 uv run --no-project --with skills-ref==0.1.1 python -m unittest discover -s tests -v
-```
-
-To build a ChatGPT directory update, pass the existing AlphAI plugin source directory containing its release manifest, MCP configuration and assets. The command writes a versioned ZIP under `dist/`. The directory's upload and review are separate release steps. [OpenAI plugin packaging](https://developers.openai.com/plugins/build/plugins)
-
-```bash
-python3 scripts/build_plugin.py --base /path/to/alphai-plugin-source
 ```
 
 [MIT license](LICENSE)

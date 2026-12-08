@@ -2,14 +2,10 @@ import json
 import re
 import subprocess
 import sys
-import tempfile
 import unittest
 from pathlib import Path
-from zipfile import ZipFile
 
 from skills_ref import read_properties, validate
-
-from scripts.build_plugin import build
 
 ROOT = Path(__file__).resolve().parents[1]
 SKILLS = ROOT / "skills"
@@ -35,28 +31,6 @@ class SkillsTests(unittest.TestCase):
             with self.subTest(headline=headline):
                 self.assertTrue(any(term in headline.lower() for group in queries for term in group))
         self.assertFalse(any(term in "material delivered" for group in queries for term in group))
-
-    def test_plugin_contents_and_reproducibility(self):
-        with tempfile.TemporaryDirectory() as temp:
-            base = Path(temp) / "base"
-            base.mkdir()
-            (base / "plugin.json").write_text('{"name":"alphai","version":"1.0.3"}')
-            (base / "mcp.json").write_text('{"mcpServers":{"alphai":{}}}')
-            (base / "assets").mkdir()
-            (base / "assets/icon.png").write_bytes(b"fixture")
-            other = base / "skills" / "existing"
-            other.mkdir(parents=True)
-            (other / "SKILL.md").write_text("already bundled")
-            output = Path(temp) / "dist"
-            package = build(base, output)
-            with ZipFile(package) as archive:
-                self.assertIsNone(archive.testzip())
-                for name in ("plugin.json", "mcp.json", "assets/icon.png", "skills/existing/SKILL.md"):
-                    self.assertEqual(archive.read(name), (base / name).read_bytes())
-                for file in [*SKILLS.glob("*/SKILL.md"), TIMELINE, ROOT / "LICENSE"]:
-                    self.assertEqual(archive.read(file.relative_to(ROOT).as_posix()), file.read_bytes())
-            expected = package.read_bytes()
-            self.assertEqual(build(base, output).read_bytes(), expected)
 
 
 class TimelineTests(unittest.TestCase):
