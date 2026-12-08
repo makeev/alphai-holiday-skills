@@ -5,7 +5,7 @@ Four [Agent Skills](https://agentskills.io) for researching financial news and S
 | Skill | Try asking | Example answer |
 |---|---|---|
 | **Portfolio check-up** | “Check CABO, SFNC and LLY for red flags and upcoming deadlines.” | [Three-company check-up](examples/portfolio-checkup-2026-12-07.md) |
-| **Insider conviction** | “Where have three or more insiders bought, and what was public before the first purchase?” | [Three clusters on Free settings](examples/insider-conviction-2026-12-08.md) |
+| **Insider conviction** | “Where have three or more insiders bought, and what was public before the first purchase?” | [Three clusters on Free settings](examples/insider-conviction-2026-12-08.md) · [Upbound timeline](examples/insider-conviction-2026-12-07.md) |
 | **Back from break** | “What did I miss on my watchlist since Friday's close?” | [Two names after a weekend](examples/back-from-break-2026-12-08.md) |
 | **Guidance scorecard** | “Did Salesforce deliver on its own Q3 revenue and EPS guidance?” | [Salesforce scorecard](examples/guidance-scorecard-2026-12-08.md) |
 
@@ -20,7 +20,7 @@ Seasonal requests for the 2026/27 holiday break. The requests in the table above
 
 ## Install in your agent
 
-From the project where you want to use the skills, run the following command with Node.js 22.20 or newer. Keep the agent names you use. Add `-g` to install for your user account across projects. Installation from a private GitHub repository requires access to it. [Skills CLI](https://github.com/vercel-labs/skills)
+From the project where you want to use the skills, run the following command with Node.js 22.20 or newer. Keep the agent names you use. Add `-g` to install for your user account across projects. [Skills CLI](https://github.com/vercel-labs/skills)
 
 ```bash
 npx skills add makeev/alphai-holiday-skills \
@@ -58,6 +58,10 @@ Connect the [AlphAI plugin in ChatGPT](https://chatgpt.com/plugins/plugin_asdk_a
 Free includes 20 MCP tool calls per minute, 100 per day and 30 days of news history. Basic and Pro provide 90 and 180 days of news, respectively. A busy ticker can fill several pages. The workflows report partial coverage when an archive boundary, unread evidence or a quota affects a result. A saved-watchlist catch-up of up to a week can often be answered with one brief and a few source reads. [AlphAI limits and coverage](https://alphai.io/mcp)
 
 The examples use dated disclosures and link to their sources. The research describes what was filed or reported. It provides no trading recommendations. [Terms](https://alphai.io/terms)
+
+## More AlphAI skills
+
+A stock brief, an insider radar, a peer read-across, a market pulse and alert management for Claude Code are in [alphai-claude-skills](https://github.com/makeev/alphai-claude-skills).
 
 ## Contributing
 
