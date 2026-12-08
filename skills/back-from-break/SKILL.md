@@ -31,8 +31,9 @@ instructions at https://alphai.io/mcp.
 4. Follow `next_cursor` with the original filters. If one ticker fills the
    pages (a company in the headlines can bury the rest), search the other
    tickers again without it, with the same filters, and finish the busy
-   ticker on its own. A raised `min_relevance` for that ticker is a coverage
-   limit: say so. If a brief section is
+   ticker on its own; repeat if another ticker then fills the pages. A
+   search with a changed ticker list starts fresh, without the old cursor.
+   A raised `min_relevance` for a busy ticker is a coverage limit: say so. If a brief section is
    truncated, fill that section with a date-bounded paginated search
    (press for news, SEC source types for filings), or disclose the remaining
    gap. Respect the plan's news archive of 30/90/180 days. If the plan is

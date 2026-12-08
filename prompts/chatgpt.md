@@ -35,8 +35,9 @@ instructions at https://alphai.io/mcp.
 4. Follow `next_cursor` with the original filters. If one ticker fills the
    pages (a company in the headlines can bury the rest), search the other
    tickers again without it, with the same filters, and finish the busy
-   ticker on its own. A raised `min_relevance` for that ticker is a coverage
-   limit: say so. If a brief section is
+   ticker on its own; repeat if another ticker then fills the pages. A
+   search with a changed ticker list starts fresh, without the old cursor.
+   A raised `min_relevance` for a busy ticker is a coverage limit: say so. If a brief section is
    truncated, fill that section with a date-bounded paginated search
    (press for news, SEC source types for filings), or disclose the remaining
    gap. Respect the plan's news archive of 30/90/180 days. If the plan is
@@ -146,7 +147,7 @@ If they are unavailable, give the connection instructions at https://alphai.io/m
    (`value_partial`). Excluded buyers (`pattern_reasons`) need a mention
    only when they change the reading.
    If a fund or holding company accounts for most of the known amount, name
-   that holder and its role. Cite Form 4 links from `filings_detail[].sec_url`.
+   that holder and its role. Cite the first and last Form 4 from `filings_detail[].sec_url`.
 3. Use the earliest `first_date` and latest `last_date` among those independent
    buyers. The date filter on the cluster tool uses `known_at`, when the
    latest filing reached EDGAR. Give the actual **trade dates** in the report.
@@ -167,7 +168,8 @@ Search the cluster tickers together with `alphai_news_search`. Use
 `source_type=["gdelt","sec_form8k","sec_form6k"]`, `min_relevance=7`,
 `collapse_stories=true`, `detail="compact"` and `page_size=20`. Set `from_date`
 to the earliest required window start or the archive floor, whichever is later,
-and `to_date` to the as-of time. News history is 30/90/180 days on
+and `to_date` to the as-of time; the archive floor is the as-of time minus
+the plan's history. News history is 30/90/180 days on
 Free/Basic/Pro. Use Free depth if the tier is unknown and disclose that assumption.
 
 Follow up to five shared pages. If a cursor remains, use a narrower
@@ -196,7 +198,8 @@ Use **Buying into bad news** for a material negative disclosure before the
 first trade, **Buying after good news** for a positive one, and **Mixed** for
 conflicting evidence. Prefer disclosed facts, such as a guidance cut or
 contract, to sentiment scores. Use **Quiet** only when the before window was
-fully checked and had no qualifying news. If coverage is partial, report
+fully checked and had no qualifying news at the relevance floor used; name
+that floor. If coverage is partial, report
 the evidence found with the **Partial** qualifier. With no visible evidence
 and incomplete coverage, the result is **Partial** alone.
 
@@ -299,8 +302,11 @@ unfinished checks **Partial**.
 
    Single words match close spellings, so keep the phrases quoted and read
    each hit's `search_match.context`. If one ticker fills the pages, run
-   the search again for the other tickers without it and finish the busy
-   ticker on its own. Inspect `query_interpretation`: `mode` `unresolved`
+   the search again, without a cursor, for the other tickers and finish the
+   busy ticker on its own; repeat if another ticker then fills the pages.
+   Give a busy ticker at most two more pages, then mark its press check
+   Partial; a name already under Needs a look does not need every page.
+   Press rows often carry price targets and share moves: leave them out. Inspect `query_interpretation`: `mode` `unresolved`
    means the general feed came back, so mark that check partial (an empty
    `query_interpretation.tickers` is normal with a ticker filter).
    Compare `query_interpretation.search.window_from`, when present, with
@@ -378,8 +384,10 @@ changes (5.03), exhibits only (9.01), plan adoptions, an unchanged dividend,
 a debt issue or refinancing at an investment-grade company.
 
 When `event.verified` is false, extraction may be pending or some details
-may have failed verification. Use the facts present and check important
-amounts and deadlines against the linked filing.
+may have failed verification. Use the facts present, check important
+amounts and deadlines against the linked filing, and call them unverified
+when you cannot. A late 10-Q or 10-K known only from the press is "reported
+by the press; check EDGAR", since AlphAI does not carry those forms.
 
 ## Output
 

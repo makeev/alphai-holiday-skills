@@ -24,7 +24,7 @@ If they are unavailable, give the connection instructions at https://alphai.io/m
    (`value_partial`). Excluded buyers (`pattern_reasons`) need a mention
    only when they change the reading.
    If a fund or holding company accounts for most of the known amount, name
-   that holder and its role. Cite Form 4 links from `filings_detail[].sec_url`.
+   that holder and its role. Cite the first and last Form 4 from `filings_detail[].sec_url`.
 3. Use the earliest `first_date` and latest `last_date` among those independent
    buyers. The date filter on the cluster tool uses `known_at`, when the
    latest filing reached EDGAR. Give the actual **trade dates** in the report.
@@ -45,7 +45,8 @@ Search the cluster tickers together with `alphai_news_search`. Use
 `source_type=["gdelt","sec_form8k","sec_form6k"]`, `min_relevance=7`,
 `collapse_stories=true`, `detail="compact"` and `page_size=20`. Set `from_date`
 to the earliest required window start or the archive floor, whichever is later,
-and `to_date` to the as-of time. News history is 30/90/180 days on
+and `to_date` to the as-of time; the archive floor is the as-of time minus
+the plan's history. News history is 30/90/180 days on
 Free/Basic/Pro. Use Free depth if the tier is unknown and disclose that assumption.
 
 Follow up to five shared pages. If a cursor remains, use a narrower
@@ -74,7 +75,8 @@ Use **Buying into bad news** for a material negative disclosure before the
 first trade, **Buying after good news** for a positive one, and **Mixed** for
 conflicting evidence. Prefer disclosed facts, such as a guidance cut or
 contract, to sentiment scores. Use **Quiet** only when the before window was
-fully checked and had no qualifying news. If coverage is partial, report
+fully checked and had no qualifying news at the relevance floor used; name
+that floor. If coverage is partial, report
 the evidence found with the **Partial** qualifier. With no visible evidence
 and incomplete coverage, the result is **Partial** alone.
 

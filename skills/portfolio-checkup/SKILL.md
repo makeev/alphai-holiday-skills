@@ -85,8 +85,11 @@ unfinished checks **Partial**.
 
    Single words match close spellings, so keep the phrases quoted and read
    each hit's `search_match.context`. If one ticker fills the pages, run
-   the search again for the other tickers without it and finish the busy
-   ticker on its own. Inspect `query_interpretation`: `mode` `unresolved`
+   the search again, without a cursor, for the other tickers and finish the
+   busy ticker on its own; repeat if another ticker then fills the pages.
+   Give a busy ticker at most two more pages, then mark its press check
+   Partial; a name already under Needs a look does not need every page.
+   Press rows often carry price targets and share moves: leave them out. Inspect `query_interpretation`: `mode` `unresolved`
    means the general feed came back, so mark that check partial (an empty
    `query_interpretation.tickers` is normal with a ticker filter).
    Compare `query_interpretation.search.window_from`, when present, with
@@ -164,8 +167,10 @@ changes (5.03), exhibits only (9.01), plan adoptions, an unchanged dividend,
 a debt issue or refinancing at an investment-grade company.
 
 When `event.verified` is false, extraction may be pending or some details
-may have failed verification. Use the facts present and check important
-amounts and deadlines against the linked filing.
+may have failed verification. Use the facts present, check important
+amounts and deadlines against the linked filing, and call them unverified
+when you cannot. A late 10-Q or 10-K known only from the press is "reported
+by the press; check EDGAR", since AlphAI does not carry those forms.
 
 ## Output
 
