@@ -1,6 +1,6 @@
 # AlphAI holiday skills
 
-Four [Agent Skills](https://agentskills.io) for researching financial news and SEC filings with the AlphAI MCP server. Each workflow fits the Free plan. The same skill files work throughout the year.
+Four [Agent Skills](https://agentskills.io) for researching financial news and SEC filings with the AlphAI MCP server. Each workflow fits the Free plan. Consider it a New Year research kit: the same skill files work throughout the year.
 
 | Skill | Try asking | Example answer |
 |---|---|---|
@@ -8,6 +8,15 @@ Four [Agent Skills](https://agentskills.io) for researching financial news and S
 | **Insider conviction** | “Where have three or more insiders bought, and what was public before the first purchase?” | [Three clusters on Free settings](examples/insider-conviction-2026-12-08.md) |
 | **Back from break** | “What did I miss on my watchlist since Friday's close?” | [Two names after a weekend](examples/back-from-break-2026-12-08.md) |
 | **Guidance scorecard** | “Did Salesforce deliver on its own Q3 revenue and EPS guidance?” | [Salesforce scorecard](examples/guidance-scorecard-2026-12-08.md) |
+
+## The quiet-week calendar
+
+Four moments between mid-December and the January reports when these workflows earn their keep:
+
+- **Before you sign off (mid-December)** — **Portfolio check-up**: “Check my names before I sign off for the holidays — December filings, insiders, red flags and what is due in January.” On Free, the month of December fits the 30-day news archive.
+- **The gap between holidays** — **Insider conviction**: “Where have three or more insiders bought as the year closes?” Trading blackouts tied to Q3 reporting typically lift by mid-November, leaving a December window before blackouts return ahead of Q4 results.
+- **First day back (Monday, 4 January)** — **Back from break**: “What did I miss since Christmas Eve?” One window picks up the late-December 8-Ks and the first preannouncements of January.
+- **When Q4 reports land (late January)** — **Guidance scorecard**: “Did `<ticker>` deliver on its own guidance this quarter?”
 
 ## Install in your agent
 
@@ -52,7 +61,7 @@ The examples use dated disclosures and link to their sources. The research descr
 
 ## Contributing
 
-Edit the canonical instructions in `skills/<name>/SKILL.md`. Refresh the chat prompts and run the offline checks from this checkout. The tests use the Agent Skills reference validator, fixed publication and trading dates and sample search headlines.
+Edit the canonical instructions in `skills/<name>/SKILL.md`. The “Try first” lines in the chat prompts are set per skill in `scripts/render_prompts.py`. Refresh the chat prompts and run the offline checks from this checkout. The tests use the Agent Skills reference validator, fixed publication and trading dates and sample search headlines.
 
 ```bash
 python3 scripts/render_prompts.py

@@ -2,9 +2,11 @@
 
 # AlphAI copy-paste prompts
 
-Connect AlphAI in your chat client. Copy one block, replace the first line with your question, and send it. Include your tickers and dates if relevant.
+Connect AlphAI in your chat client. Copy one block, replace the first line with your question, and send it. Include your tickers and dates if relevant. The “Try first” line under each heading is a request you can send as is.
 
 ## Back from break
+
+Try first: “What did I miss on my watchlist since Christmas Eve?”
 
 ```text
 [Write your request here.]
@@ -69,6 +71,8 @@ closer.
 
 ## Guidance scorecard
 
+Try first: “Did <company> deliver on its own quarterly guidance?”
+
 ```text
 [Write your request here.]
 
@@ -124,6 +128,8 @@ numbers, and never say buy, sell or hold.
 ```
 
 ## Insider conviction
+
+Try first: “Where have three or more insiders bought as the year closes?”
 
 ```text
 [Write your request here.]
@@ -218,6 +224,8 @@ quote them as numbers.
 ```
 
 ## Portfolio check-up
+
+Try first: “Check my names before I sign off for the holidays.”
 
 ````text
 [Write your request here.]
